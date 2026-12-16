@@ -38,6 +38,7 @@ export function useAppState() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherRefresh, setWeatherRefresh] = useState(0);
   const [weatherIndex, setWeatherIndex] = useState(0);
+  const [apiOffline,setApiOffline]=useState(false);
   const [modelConfigured, setModelConfigured] = useState(false);
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<Answer[]>([]);
@@ -49,7 +50,12 @@ export function useAppState() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/status', { signal: controller.signal }).then(r => r.json()).then(d => setModelConfigured(!!d.modelConfigured)).catch(() => {});
+    fetch('/api/status', { signal: controller.signal }).then(async r => {
+      if(!r.ok)throw Error();
+      const data=await r.json();
+      if(typeof data?.modelConfigured!=='boolean')throw Error();
+      setModelConfigured(data.modelConfigured);
+    }).catch(()=>{if(!controller.signal.aborted)setApiOffline(true);});
     const timer = window.setInterval(() => setNow(new Date()), 60000);
     return () => { controller.abort(); clearInterval(timer); };
   }, []);
@@ -148,5 +154,5 @@ export function useAppState() {
     finally { setThinking(false); }
   }
 
-  return { national,scenarioA,setScenarioA,roadshow,setRoadshow,catalog, region, dataset, cities, loading, loadError, changeRegion, changeDataset, baseYear, guideOpen, setGuideOpen, mapHealth, setMapHealth, selected, setSelected, scene, setScene, metric, setMetric, query, setQuery, mode3d, setMode3d, connections, setConnections, labels, setLabels, streetMap, setStreetMap, layerOpen, setLayerOpen, resetKey, setResetKey, mapStatus, setMapStatus, compareIds, setCompareIds, modal, setModal, toast, setToast, tour, setTour, year, setYear, growthDelta, setGrowthDelta, playing, setPlaying, weather, weatherLoading, weatherRefresh, setWeatherRefresh, weatherIndex, setWeatherIndex, modelConfigured, question, setQuestion, messages, thinking, analysisError, dialogRef, chatRef, now, currentCity, weatherCity, ranked, activeCities, total, activeGDP, formattedGDP, activeIndustries, thirdShare, baseline, scenarioSeries, projected, scenarioGDP, compareCities, forecast, forecastHour, selectedName, sourceList, metricValues, switchRegion, selectCity, toggleCompare, exportData, exportScenario, ask };
+  return { apiOffline,national,scenarioA,setScenarioA,roadshow,setRoadshow,catalog, region, dataset, cities, loading, loadError, changeRegion, changeDataset, baseYear, guideOpen, setGuideOpen, mapHealth, setMapHealth, selected, setSelected, scene, setScene, metric, setMetric, query, setQuery, mode3d, setMode3d, connections, setConnections, labels, setLabels, streetMap, setStreetMap, layerOpen, setLayerOpen, resetKey, setResetKey, mapStatus, setMapStatus, compareIds, setCompareIds, modal, setModal, toast, setToast, tour, setTour, year, setYear, growthDelta, setGrowthDelta, playing, setPlaying, weather, weatherLoading, weatherRefresh, setWeatherRefresh, weatherIndex, setWeatherIndex, modelConfigured, question, setQuestion, messages, thinking, analysisError, dialogRef, chatRef, now, currentCity, weatherCity, ranked, activeCities, total, activeGDP, formattedGDP, activeIndustries, thirdShare, baseline, scenarioSeries, projected, scenarioGDP, compareCities, forecast, forecastHour, selectedName, sourceList, metricValues, switchRegion, selectCity, toggleCompare, exportData, exportScenario, ask };
 }

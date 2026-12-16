@@ -8,7 +8,32 @@ export function useDataset() {
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(true);
   const latest=useRef({catalog,regionId,datasetId});latest.current={catalog,regionId,datasetId};
-  useEffect(()=>{const controller=new AbortController();fetch('/data/catalog.json',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(value=>{const first=value.regions.find((r:{id:string})=>r.id===value.defaultRegionId);setRegionId(first.id);setDatasetId(first.defaultDatasetId);setCatalog(value);}).catch(e=>{if(e.name!=='AbortError'){setError('地区目录加载失败，请刷新重试。');setLoading(false);}});return()=>controller.abort();},[]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    async function loadCatalog(){
+      const response=await fetch('/data/catalog.json',{signal:controller.signal});
+      if(!response.ok)throw Error();
+      const value:Catalog=await response.json();
+      const first=value.regions?.find(r=>r.id===value.defaultRegionId);
+      const profiles=new Set(value.profiles?.map(profile=>profile.id));
+      const valid=value.regions?.every(region=>
+        region.memberCityIds?.length && region.memberCityIds.every(id=>profiles.has(id)) &&
+        region.datasetIds?.includes(region.defaultDatasetId) &&
+        typeof region.theme?.sceneUrl==='string' && region.map?.bbox?.length===4 &&
+        value.datasets?.some(d=>d.id===region.defaultDatasetId&&d.url)
+      );
+      if(!first || !valid)throw Error();
+      if(controller.signal.aborted)return;
+      setRegionId(first.id);setDatasetId(first.defaultDatasetId);setCatalog(value);
+    }
+    loadCatalog().catch(()=>{
+      if(!controller.signal.aborted){
+        setError('地区目录缺失或不完整，请检查本地 public/data/catalog.json 及对应年度数据。');
+        setLoading(false);
+      }
+    });
+    return()=>controller.abort();
+  },[]);
   const region=catalog?.regions.find(r=>r.id===regionId);
   const dataset=catalog?.datasets.find(d=>d.id===datasetId);
   useEffect(()=>{

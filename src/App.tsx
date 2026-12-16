@@ -44,7 +44,10 @@ function App() {
   }
   const { catalog, region, dataset, cities, loading, loadError, changeRegion, changeDataset, baseYear, guideOpen, setGuideOpen, mapHealth, setMapHealth, selected, setSelected, scene, setScene, metric, setMetric, query, setQuery, mode3d, setMode3d, connections, setConnections, labels, setLabels, streetMap, setStreetMap, layerOpen, setLayerOpen, resetKey, setResetKey, mapStatus, setMapStatus, compareIds, setCompareIds, modal, setModal, toast, setToast, tour, setTour, year, setYear, growthDelta, setGrowthDelta, playing, setPlaying, weather, weatherLoading, weatherRefresh, setWeatherRefresh, weatherIndex, setWeatherIndex, modelConfigured, question, setQuestion, messages, thinking, analysisError, dialogRef, chatRef, now, currentCity, weatherCity, ranked, activeCities, total, activeGDP, formattedGDP, activeIndustries, thirdShare, baseline, scenarioSeries, projected, scenarioGDP, compareCities, forecast, forecastHour, selectedName, sourceList, metricValues, switchRegion, selectCity, toggleCompare, exportData, exportScenario, ask }=state;
 
-  if (!cities.length || !catalog || !region || !dataset) return <div className="app-loading"><div className="brand-symbol">川</div>{loadError ? <><p>{loadError}</p><button onClick={() => location.reload()}>重新加载</button></> : <><LoaderCircle className="spin"/><p>正在加载地区与年度数据</p></>}</div>;
+  if (!cities.length || !catalog || !region || !dataset) return <div className="app-loading"><div className="brand-symbol">川</div>{loadError ? <><p role="alert">{loadError}</p>
+    {state.apiOffline&&<p>本机接口未连接，请检查服务或使用 npm run dev:competition 启动。原比赛数据仍需单独备齐。</p>}
+    <button onClick={() => location.reload()}>重新加载</button>
+    <a href="./index.html#/overview">打开独立合成演示</a></> : <><LoaderCircle className="spin"/><p>正在加载地区与年度数据</p></>}</div>;
 
   const ncReference=(scene==='nation'?state.national.cities:cities).find(c=>c.id==='360100');
   return <AppContext.Provider value={state as AppState}><div className="app-shell" aria-busy={loading}>
